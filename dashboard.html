@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Meetwoyou — Home</title>
+<meta name="theme-color" content="#0a0f1e" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+  body{padding-bottom:80px;background:var(--bg)}
+  .top{position:sticky;top:0;z-index:50;background:rgba(10,15,30,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+  .top .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+  .top .logo img{width:30px;height:30px;border-radius:8px}
+  .top .actions{display:flex;gap:6px}
+  .top .icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--text);display:inline-flex;align-items:center;justify-content:center;position:relative}
+  .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)}
+  .container{max-width:620px;margin:0 auto;padding:0 12px}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,30,.95);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 14px;z-index:50;backdrop-filter:blur(14px)}
+  .nav button{flex:1;background:transparent;border:0;color:var(--dim);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px}
+  .nav button i{font-size:20px}
+  .nav button.active{color:var(--primary)}
+  .section{display:none;animation:fade .2s ease}
+  .section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .composer{margin:14px 0;padding:14px;display:flex;gap:12px;align-items:flex-start}
+  .composer textarea{flex:1;background:transparent;border:0;color:var(--text);font-size:15px;outline:none;resize:none;min-height:42px}
+  .composer .actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .post{padding:14px;margin-bottom:12px}
+  .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .post-head .who b{font-size:14px}
+  .post-head .who .meta{font-size:12px;color:var(--dim)}
+  .post-text{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .post-img{margin-top:10px;border-radius:12px;max-height:520px;width:100%;object-fit:cover}
+  .post-actions{display:flex;gap:18px;margin-top:12px;color:var(--dim);font-size:14px}
+  .post-actions button{background:transparent;border:0;color:inherit;display:inline-flex;gap:6px;align-items:center;padding:6px}
+  .post-actions .liked{color:#ef4444}
+  .comment{display:flex;gap:8px;margin-top:8px;align-items:flex-start}
+  .comment .b{background:rgba(255,255,255,.04);padding:8px 10px;border-radius:12px;flex:1}
+  .comment-input{display:flex;gap:8px;margin-top:10px}
+  /* Reels */
+  .reels-wrap{height:calc(100dvh - 130px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:14px;margin:10px 0}
+  .reel{height:calc(100dvh - 130px);scroll-snap-align:start;position:relative;background:#000;display:flex;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;margin-bottom:8px}
+  .reel video{width:100%;height:100%;object-fit:cover}
+  .reel .info{position:absolute;left:14px;bottom:18px;right:70px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .reel .side{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:14px;color:#fff}
+  .reel .side button{background:rgba(0,0,0,.4);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:18px}
+  /* Messages */
+  .threads{margin:12px 0}
+  .thread{padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;border-bottom:1px solid var(--border)}
+  .chat-window{display:flex;flex-direction:column;height:calc(100dvh - 130px);margin-top:10px}
+  .chat-head{padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:var(--card);border-radius:14px 14px 0 0}
+  .chat-body{flex:1;overflow:auto;padding:12px;background:var(--bg-2);display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:75%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;word-wrap:break-word}
+  .msg.me{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .msg.them{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+  .chat-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);background:var(--card);border-radius:0 0 14px 14px}
+  .chat-input input{flex:1}
+  /* Notifications */
+  .notif{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+  .notif .unread-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:8px}
+  /* Profile */
+  .profile-head{padding:20px;text-align:center}
+  .profile-avatar{margin:0 auto 12px}
+  .profile-stats{display:flex;justify-content:space-around;margin-top:16px;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .profile-stats .s{text-align:center}
+  .profile-stats .s b{display:block;font-size:18px}
+  .tabsrow{display:flex;gap:6px;margin:14px 0}
+  .tabsrow button{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--dim);font-weight:600}
+  .tabsrow button.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent}
+  /* Analytics */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+  .stat{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--border)}
+  .stat .num{font-size:22px;font-weight:800}
+  .stat .lbl{color:var(--dim);font-size:12px;margin-top:4px}
+  .bar-row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+  .bar-row .lbl{width:38%;color:var(--dim)}
+  .bar{flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:999px;overflow:hidden}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px}
+  .bar-row .val{width:48px;text-align:right;color:var(--dim)}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:14px;backdrop-filter:blur(4px)}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:520px;animation:slup .25s ease}
+  @keyframes slup{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @media(min-width:640px){.modal-backdrop{align-items:center}}
+  .empty{padding:40px 20px;text-align:center;color:var(--dim)}
+  .empty i{font-size:38px;margin-bottom:8px;display:block;color:var(--primary)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><img src="./web-app-manifest-192x192.png" alt="" />Meetwoyou</div>
+  <div class="actions">
+    <button class="icon-btn" id="btnNotif" title="Notifications"><i class="fa-regular fa-bell"></i><span id="notifDot" class="dot" style="display:none"></span></button>
+    <button class="icon-btn" id="btnLogout" title="Log out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- FEED -->
+  <section id="sec-home" class="section active">
+    <div class="card composer">
+      <div id="composerAvatar"></div>
+      <div style="flex:1">
+        <textarea id="composerText" placeholder="What's on your mind?"></textarea>
+        <div class="actions">
+          <button class="btn btn-ghost" id="addImageBtn" title="Add image"><i class="fa-regular fa-image"></i> Image</button>
+          <button class="btn btn-primary" id="postBtn">Post</button>
+        </div>
+        <img id="composerPreview" style="display:none;margin-top:10px;border-radius:12px;max-height:240px;width:100%;object-fit:cover" />
+        <input type="file" id="composerFile" accept="image/*" hidden />
+      </div>
+    </div>
+    <div id="feed"></div>
+  </section>
+
+  <!-- REELS -->
+  <section id="sec-reels" class="section">
+    <div class="between" style="margin:10px 0">
+      <h3 style="margin:0">Reels</h3>
+      <button class="btn btn-primary" id="addReelBtn"><i class="fa-solid fa-plus"></i> Add reel</button>
+    </div>
+    <input type="file" id="reelFile" accept="video/*" hidden />
+    <div class="reels-wrap" id="reelsWrap"></div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section id="sec-msg" class="section">
+    <div id="msgList">
+      <h3 style="margin:14px 0 6px">Messages</h3>
+      <div class="card threads" id="threads"></div>
+    </div>
+    <div id="msgChat" style="display:none"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="sec-profile" class="section">
+    <div class="card profile-head" id="profileHead"></div>
+    <div class="tabsrow">
+      <button id="ptab-posts" class="active">Posts</button>
+      <button id="ptab-analytics">Analytics</button>
+      <button id="ptab-settings">Settings</button>
+    </div>
+    <div id="pbody-posts"></div>
+    <div id="pbody-analytics" style="display:none"></div>
+    <div id="pbody-settings" style="display:none"></div>
+  </section>
+
+  <!-- NOTIFICATIONS overlay-as-section -->
+  <section id="sec-notif" class="section">
+    <h3 style="margin:14px 0 6px">Notifications</h3>
+    <div class="card" id="notifList"></div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button data-sec="home" class="active"><i class="fa-solid fa-house"></i><span>Home</span></button>
+  <button data-sec="reels"><i class="fa-solid fa-clapperboard"></i><span>Reels</span></button>
+  <button data-sec="msg"><i class="fa-regular fa-comment-dots"></i><span>Messages</span></button>
+  <button data-sec="profile"><i class="fa-regular fa-user"></i><span>Profile</span></button>
+</nav>
+
+<div id="modalRoot"></div>
+
+<script src="./app.js"></script>
+<script>
+const { Store, uid, now, toast, requireAuth, fmtTime, escapeHtml, avatarHTML, ensureNotificationPerm, pushLocalNotif, genViews, COUNTRIES, CITIES, pick, rint } = window.MW;
+const me = requireAuth(); if(!me) throw new Error('no user');
+
+// Init notification permission softly
+setTimeout(()=>ensureNotificationPerm(), 1500);
+
+// --- Navigation ---
+const sections = ['home','reels','msg','profile','notif'];
+function go(sec){
+  sections.forEach(s => document.getElementById('sec-'+s).classList.toggle('active', s===sec));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.sec===sec));
+  if(sec==='home') renderFeed();
+  if(sec==='reels') renderReels();
+  if(sec==='msg') renderThreads();
+  if(sec==='profile') renderProfile();
+  if(sec==='notif') renderNotifs();
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', ()=>go(b.dataset.sec)));
+document.getElementById('btnNotif').onclick = ()=>go('notif');
+document.getElementById('btnLogout').onclick = ()=>{ if(confirm('Log out?')) Store.logout(); };
+
+// --- Composer ---
+document.getElementById('composerAvatar').innerHTML = avatarHTML(me, 42);
+const cFile = document.getElementById('composerFile'), cPrev = document.getElementById('composerPreview');
+let pendingImg = '';
+document.getElementById('addImageBtn').onclick = ()=>cFile.click();
+cFile.onchange = () => {
+  const f = cFile.files[0]; if(!f) return;
+  if(f.size > 2*1024*1024){ toast('Image too large (max 2MB for offline storage)'); return; }
+  const r = new FileReader(); r.onload = () => { pendingImg = r.result; cPrev.src = r.result; cPrev.style.display='block'; }; r.readAsDataURL(f);
+};
+document.getElementById('postBtn').onclick = () => {
+  const txt = document.getElementById('composerText').value.trim();
+  if(!txt && !pendingImg) return toast('Write something or add an image');
+  const posts = Store.posts();
+  posts.unshift({ id:uid(), userId:me.id, text:txt, image:pendingImg, likes:[], comments:[], views: genViews(rint(20,80)), createdAt: now() });
+  Store.savePosts(posts);
+  document.getElementById('composerText').value=''; pendingImg=''; cPrev.style.display='none'; cFile.value='';
+  pushLocalNotif('Post published', 'Your post is now live on Meetwoyou');
+  renderFeed(); toast('Posted ✨');
+};
+
+// --- Feed ---
+function userById(id){ return Store.users().find(u=>u.id===id); }
+function renderFeed(){
+  const feed = document.getElementById('feed');
+  const posts = Store.posts().slice().sort((a,b)=>b.createdAt-a.createdAt);
+  if(!posts.length){ feed.innerHTML = `<div class="card empty"><i class="fa-regular fa-newspaper"></i>No posts yet. Be the first to share!</div>`; return; }
+  feed.innerHTML = posts.map(p => postCard(p)).join('');
+  // bind
+  feed.querySelectorAll('[data-like]').forEach(b => b.onclick = () => toggleLike(b.dataset.like));
+  feed.querySelectorAll('[data-comment]').forEach(b => b.onclick = () => focusComment(b.dataset.comment));
+  feed.querySelectorAll('[data-share]').forEach(b => b.onclick = () => sharePost(b.dataset.share));
+  feed.querySelectorAll('[data-cinput]').forEach(inp => inp.addEventListener('keydown', e => {
+    if(e.key==='Enter'){ addComment(inp.dataset.cinput, inp.value); inp.value=''; }
+  }));
+  feed.querySelectorAll('[data-cbtn]').forEach(b => b.onclick = () => {
+    const inp = feed.querySelector(`[data-cinput="${b.dataset.cbtn}"]`);
+    addComment(b.dataset.cbtn, inp.value); inp.value='';
+  });
+  feed.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deletePost(b.dataset.del));
+}
+function postCard(p){
+  const u = userById(p.userId) || { name:'User', id:p.userId };
+  const liked = p.likes.includes(me.id);
+  const isMine = p.userId === me.id;
+  return `
+  <article class="card post" data-post="${p.id}">
+    <div class="post-head">
+      ${avatarHTML(u, 40)}
+      <div class="who" style="flex:1">
+        <b>${escapeHtml(u.name)} ${u.verified?'<i class="fa-solid fa-circle-check" style="color:#0ea5e9;font-size:12px"></i>':''}</b>
+        <div class="meta">@${escapeHtml(u.username||'')} · ${fmtTime(p.createdAt)} · 👁 ${p.views.length}</div>
+      </div>
+      ${isMine ? `<button class="btn btn-ghost" data-del="${p.id}" title="Delete"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+    </div>
+    ${p.text ? `<div class="post-text">${escapeHtml(p.text)}</div>` : ''}
+    ${p.image ? `<img class="post-img" src="${p.image}" alt="" loading="lazy"/>` : ''}
+    <div class="post-actions">
+      <button data-like="${p.id}" class="${liked?'liked':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i> <span>${p.likes.length}</span></button>
+      <button data-comment="${p.id}"><i class="fa-regular fa-comment"></i> <span>${p.comments.length}</span></button>
+      <button data-share="${p.id}"><i class="fa-solid fa-share-nodes"></i> Share</button>
+    </div>
+    <div class="comments">${p.comments.slice(-3).map(c => commentHTML(c)).join('')}</div>
+    <div class="comment-input">
+      <input class="input" placeholder="Write a comment…" data-cinput="${p.id}" />
+      <button class="btn btn-primary" data-cbtn="${p.id}">Send</button>
+    </div>
+  </article>`;
+}
+function commentHTML(c){
+  const u = userById(c.userId) || { name:'User' };
+  return `<div class="comment">${avatarHTML(u,28)}<div class="b"><b style="font-size:13px">${escapeHtml(u.name)}</b><div>${escapeHtml(c.text)}</div></div></div>`;
+}
+function toggleLike(id){
+  const posts = Store.posts(); const p = posts.find(x=>x.id===id); if(!p) return;
+  const i = p.likes.indexOf(me.id);
+  if(i>=0) p.likes.splice(i,1); else { p.likes.push(me.id); if(p.userId!==me.id) pushLocalNotif('New like', `${me.name} liked your post`); }
+  Store.savePosts(posts); renderFeed();
+}
+function focusComment(id){ const el = document.querySelector(`[data-cinput="${id}"]`); el && el.focus(); }
+function addComment(id, text){
+  text = (text||'').trim(); if(!text) return;
+  const posts = Store.posts(); const p = posts.find(x=>x.id===id); if(!p) return;
+  p.comments.push({ id:uid(), userId:me.id, text, at: now() });
+  Store.savePosts(posts);
+  if(p.userId!==me.id) pushLocalNotif('New comment', `${me.name} commented on your post`);
+  renderFeed();
+}
+function deletePost(id){
+  if(!confirm('Delete this post?')) return;
+  Store.savePosts(Store.posts().filter(p=>p.id!==id));
+  renderFeed();
+}
+async function sharePost(id){
+  const url = location.origin + location.pathname + '#post=' + id;
+  if(navigator.share){ try { await navigator.share({ title:'Meetwoyou post', url }); return; } catch(_){} }
+  try{ await navigator.clipboard.writeText(url); toast('Link copied'); } catch(_){ prompt('Copy this link', url); }
+}
+
+// --- Reels ---
+function renderReels(){
+  const wrap = document.getElementById('reelsWrap');
+  const reels = Store.reels();
+  if(!reels.length){
+    wrap.innerHTML = `<div class="card empty"><i class="fa-solid fa-clapperboard"></i>No reels yet. Tap "Add reel" to upload a short video.</div>`;
+    return;
+  }
+  wrap.innerHTML = reels.map(r => {
+    const u = userById(r.userId) || {name:'User'};
+    const liked = (r.likes||[]).includes(me.id);
+    return `<div class="reel" data-reel="${r.id}">
+      <video src="${r.video}" loop playsinline muted preload="metadata"></video>
+      <div class="info"><b>${escapeHtml(u.name)}</b><div style="font-size:13px;opacity:.9">${escapeHtml(r.caption||'')}</div></div>
+      <div class="side">
+        <button data-rlike="${r.id}" title="Like"><i class="fa-${liked?'solid':'regular'} fa-heart" style="${liked?'color:#ef4444':''}"></i></button>
+        <span style="text-align:center;font-size:12px">${(r.likes||[]).length}</span>
+        <button data-rshare="${r.id}" title="Share"><i class="fa-solid fa-share-nodes"></i></button>
+        <button data-rmute title="Sound"><i class="fa-solid fa-volume-xmark"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+  // autoplay nearest
+  const vids = wrap.querySelectorAll('video');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const v = en.target;
+      if(en.isIntersecting && en.intersectionRatio>.6){ v.play().catch(()=>{}); } else { v.pause(); }
+    });
+  }, { threshold:[0,.6,1], root: wrap });
+  vids.forEach(v => io.observe(v));
+  wrap.querySelectorAll('[data-rlike]').forEach(b => b.onclick = () => {
+    const reels = Store.reels(); const r = reels.find(x=>x.id===b.dataset.rlike); if(!r) return;
+    r.likes = r.likes||[]; const i = r.likes.indexOf(me.id); if(i>=0) r.likes.splice(i,1); else r.likes.push(me.id);
+    Store.saveReels(reels); renderReels();
+  });
+  wrap.querySelectorAll('[data-rshare]').forEach(b => b.onclick = async () => {
+    try{ await navigator.clipboard.writeText(location.href + '#reel=' + b.dataset.rshare); toast('Link copied'); }catch(_){}
+  });
+  wrap.querySelectorAll('[data-rmute]').forEach(b => b.onclick = () => {
+    vids.forEach(v => v.muted = !v.muted);
+    b.innerHTML = `<i class="fa-solid fa-volume-${vids[0].muted?'xmark':'high'}"></i>`;
+  });
+}
+const reelFile = document.getElementById('reelFile');
+document.getElementById('addReelBtn').onclick = () => reelFile.click();
+reelFile.onchange = () => {
+  const f = reelFile.files[0]; if(!f) return;
+  if(f.size > 4*1024*1024){ toast('Video too large (max 4MB for offline storage)'); return; }
+  const caption = prompt('Caption for your reel?') || '';
+  const r = new FileReader(); r.onload = () => {
+    const reels = Store.reels();
+    reels.unshift({ id:uid(), userId:me.id, video:r.result, caption, likes:[], createdAt:now() });
+    Store.saveReels(reels);
+    pushLocalNotif('Reel published','Your reel is live');
+    toast('Reel uploaded'); renderReels();
+  };
+  r.readAsDataURL(f);
+};
+
+// --- Messaging ---
+function threadIdOf(a,b){ return [a,b].sort().join('__'); }
+function renderThreads(){
+  document.getElementById('msgList').style.display='block';
+  document.getElementById('msgChat').style.display='none';
+  const others = Store.users().filter(u=>u.id!==me.id);
+  const all = Store.messages();
+  const el = document.getElementById('threads');
+  if(!others.length){ el.innerHTML = `<div class="empty">No other users yet</div>`; return; }
+  el.innerHTML = others.map(u => {
+    const tid = threadIdOf(me.id, u.id);
+    const msgs = all[tid]||[];
+    const last = msgs[msgs.length-1];
+    return `<div class="thread" data-open="${u.id}">
+      ${avatarHTML(u,46)}
+      <div style="flex:1;min-width:0">
+        <div class="between"><b>${escapeHtml(u.name)}</b><span class="muted" style="font-size:11px">${last?fmtTime(last.at):''}</span></div>
+        <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last?escapeHtml((last.from===me.id?'You: ':'')+last.text):'Say hi 👋'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-open]').forEach(d => d.onclick = ()=>openChat(d.dataset.open));
+}
+function openChat(otherId){
+  const other = userById(otherId); if(!other) return;
+  document.getElementById('msgList').style.display='none';
+  const wrap = document.getElementById('msgChat'); wrap.style.display='block';
+  const tid = threadIdOf(me.id, otherId);
+  function paint(){
+    const msgs = (Store.messages()[tid]||[]);
+    wrap.innerHTML = `<div class="chat-window card" style="padding:0">
+      <div class="chat-head">
+        <button class="btn btn-ghost" id="backChat"><i class="fa-solid fa-arrow-left"></i></button>
+        ${avatarHTML(other,36)}<b>${escapeHtml(other.name)}</b>
+      </div>
+      <div class="chat-body" id="chatBody">
+        ${msgs.map(m=>`<div class="msg ${m.from===me.id?'me':'them'}">${escapeHtml(m.text)}</div>`).join('')}
+      </div>
+      <div class="chat-input">
+        <input class="input" id="chatInput" placeholder="Message…" autocomplete="off" />
+        <button class="btn btn-primary" id="sendBtn">Send</button>
+      </div>
+    </div>`;
+    const body = wrap.querySelector('#chatBody'); body.scrollTop = body.scrollHeight;
+    wrap.querySelector('#backChat').onclick = renderThreads;
+    const input = wrap.querySelector('#chatInput'); input.focus();
+    const send = () => {
+      const t = input.value.trim(); if(!t) return;
+      const all = Store.messages(); all[tid] = all[tid]||[]; all[tid].push({ from:me.id, text:t, at:now() });
+      Store.saveMessages(all); input.value=''; paint();
+      // Auto reply (demo)
+      setTimeout(()=>{
+        const replies = ['👍','Hey there!','Got it','Sounds good','Will reply soon ✨','😊'];
+        const all2 = Store.messages(); all2[tid].push({ from:other.id, text: pick(replies), at:now() });
+        Store.saveMessages(all2);
+        pushLocalNotif('New message', `${other.name}: ${all2[tid][all2[tid].length-1].text}`);
+        refreshNotifDot();
+        if(document.getElementById('sec-msg').classList.contains('active') && wrap.style.display==='block') paint();
+      }, 1200 + Math.random()*1200);
+    };
+    wrap.querySelector('#sendBtn').onclick = send;
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+  }
+  paint();
+}
+
+// --- Notifications ---
+function renderNotifs(){
+  const notifs = Store.notifs();
+  const el = document.getElementById('notifList');
+  if(!notifs.length){ el.innerHTML = `<div class="empty"><i class="fa-regular fa-bell"></i>No notifications yet</div>`; refreshNotifDot(); return; }
+  el.innerHTML = notifs.map(n => `<div class="notif"><div style="flex:1">
+    <b>${escapeHtml(n.title)}</b>
+    <div class="muted" style="margin-top:2px">${escapeHtml(n.body)}</div>
+    <div class="muted" style="font-size:11px;margin-top:4px">${fmtTime(n.at)}</div>
+  </div>${!n.read?'<span class="unread-dot"></span>':''}</div>`).join('');
+  // mark read
+  Store.saveNotifs(notifs.map(n => ({...n, read:true})));
+  refreshNotifDot();
+}
+function refreshNotifDot(){
+  const has = Store.notifs().some(n=>!n.read);
+  document.getElementById('notifDot').style.display = has ? 'block' : 'none';
+}
+refreshNotifDot();
+
+// --- Profile ---
+function renderProfile(){
+  const u = Store.current();
+  const myPosts = Store.posts().filter(p=>p.userId===u.id);
+  const totalViews = myPosts.reduce((a,p)=>a+p.views.length, 0);
+  const totalLikes = myPosts.reduce((a,p)=>a+p.likes.length, 0);
+  document.getElementById('profileHead').innerHTML = `
+    <div class="profile-avatar">${avatarHTML(u, 96)}</div>
+    <h2 style="margin:0">${escapeHtml(u.name)} ${u.verified?'<i class="fa-solid fa-circle-check" style="color:#0ea5e9;font-size:16px"></i>':''}</h2>
+    <div class="muted">@${escapeHtml(u.username||'')} · ${escapeHtml(u.city||'')}, ${escapeHtml(u.country||'')}</div>
+    <p style="margin:10px 0 0">${escapeHtml(u.bio||'No bio yet.')}</p>
+    <div class="profile-stats">
+      <div class="s"><b>${myPosts.length}</b><span class="muted">Posts</span></div>
+      <div class="s"><b>${totalViews}</b><span class="muted">Views</span></div>
+      <div class="s"><b>${totalLikes}</b><span class="muted">Likes</span></div>
+    </div>`;
+  // Posts tab
+  document.getElementById('pbody-posts').innerHTML = myPosts.length
+    ? myPosts.map(p => postCard(p)).join('')
+    : `<div class="card empty"><i class="fa-regular fa-newspaper"></i>You haven't posted yet</div>`;
+  // Bind post actions on profile too
+  document.querySelectorAll('#pbody-posts [data-like]').forEach(b => b.onclick=()=>{toggleLike(b.dataset.like); renderProfile();});
+  document.querySelectorAll('#pbody-posts [data-del]').forEach(b => b.onclick=()=>{deletePost(b.dataset.del); renderProfile();});
+  // Analytics
+  renderAnalytics(myPosts);
+  // Settings
+  renderSettings();
+}
+function pTab(tab){
+  ['posts','analytics','settings'].forEach(t=>{
+    document.getElementById('ptab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('pbody-'+t).style.display = (t===tab)?'block':'none';
+  });
+}
+['posts','analytics','settings'].forEach(t => document.getElementById('ptab-'+t).onclick = ()=>pTab(t));
+
+function renderAnalytics(myPosts){
+  const el = document.getElementById('pbody-analytics');
+  const allViews = myPosts.flatMap(p=>p.views);
+  const totalViews = allViews.length;
+  if(!totalViews){
+    el.innerHTML = `<div class="card empty"><i class="fa-solid fa-chart-pie"></i>No view data yet. Post something to see analytics.</div>`;
+    return;
+  }
+  const byCountry = {}, byCity = {}, byGender = { male:0, female:0, other:0 }, ageBuckets = { '13-17':0,'18-24':0,'25-34':0,'35-44':0,'45+':0 };
+  allViews.forEach(v => {
+    byCountry[v.country] = (byCountry[v.country]||0)+1;
+    const ck = v.country+' · '+v.city; byCity[ck] = (byCity[ck]||0)+1;
+    byGender[v.gender] = (byGender[v.gender]||0)+1;
+    const a = v.age; const b = a<18?'13-17':a<25?'18-24':a<35?'25-34':a<45?'35-44':'45+'; ageBuckets[b]++;
+  });
+  const topCountries = Object.entries(byCountry).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const topCities = Object.entries(byCity).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const totalLikes = myPosts.reduce((a,p)=>a+p.likes.length,0);
+  const totalComments = myPosts.reduce((a,p)=>a+p.comments.length,0);
+  const malePct = Math.round(byGender.male/totalViews*100);
+  const femalePct = Math.round(byGender.female/totalViews*100);
+  const otherPct = 100 - malePct - femalePct;
+
+  function barRow(label, val, total){
+    const pct = Math.round(val/total*100);
+    return `<div class="bar-row"><span class="lbl">${escapeHtml(label)}</span><span class="bar"><span style="width:${pct}%"></span></span><span class="val">${val} · ${pct}%</span></div>`;
+  }
+
+  el.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${totalViews}</div><div class="lbl">Total post views</div></div>
+      <div class="stat"><div class="num">${myPosts.length}</div><div class="lbl">Posts</div></div>
+      <div class="stat"><div class="num">${totalLikes}</div><div class="lbl">Likes</div></div>
+      <div class="stat"><div class="num">${totalComments}</div><div class="lbl">Comments</div></div>
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 10px">Audience gender</h4>
+      ${barRow('Male', byGender.male, totalViews)}
+      ${barRow('Female', byGender.female, totalViews)}
+      ${barRow('Other', byGender.other, totalViews)}
+      <div class="muted" style="margin-top:6px;font-size:12px">Male ${malePct}% · Female ${femalePct}% · Other ${otherPct}%</div>
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 10px">Audience age</h4>
+      ${Object.entries(ageBuckets).map(([k,v])=>barRow(k, v, totalViews)).join('')}
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 10px">Top countries</h4>
+      ${topCountries.map(([k,v])=>barRow(k, v, totalViews)).join('')}
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 10px">Top cities</h4>
+      ${topCities.map(([k,v])=>barRow(k, v, totalViews)).join('')}
+    </div>
+    <div class="card" style="padding:14px"><h4 style="margin:0 0 10px">Per-post reach</h4>
+      ${myPosts.map(p=>{
+        const txt = (p.text||'(image)').slice(0,50);
+        return `<div class="between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(txt)}</span>
+          <span class="muted">👁 ${p.views.length} · ❤ ${p.likes.length}</span></div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderSettings(){
+  const u = Store.current();
+  const el = document.getElementById('pbody-settings');
+  el.innerHTML = `
+    <div class="card" style="padding:16px">
+      <h4 style="margin:0 0 10px">Edit profile</h4>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="muted">Name <input class="input" id="s-name" value="${escapeHtml(u.name||'')}"></label>
+        <label class="muted">Username <input class="input" id="s-username" value="${escapeHtml(u.username||'')}"></label>
+        <label class="muted">Bio <textarea class="input" id="s-bio" rows="3">${escapeHtml(u.bio||'')}</textarea></label>
+        <div class="row gap">
+          <label class="muted" style="flex:1">Gender
+            <select class="input" id="s-gender">
+              ${['male','female','other'].map(g=>`<option ${u.gender===g?'selected':''}>${g}</option>`).join('')}
+            </select>
+          </label>
+          <label class="muted" style="flex:1">Age <input class="input" type="number" id="s-age" min="13" max="100" value="${u.age||''}"></label>
+        </div>
+        <label class="muted">Country <select class="input" id="s-country"></select></label>
+        <label class="muted">City <select class="input" id="s-city"></select></label>
+        <label class="muted">Avatar <input type="file" id="s-avatar" accept="image/*"></label>
+        ${u.avatar?`<img src="${u.avatar}" style="width:80px;height:80px;border-radius:50%;object-fit:cover">`:''}
+        <button class="btn btn-primary" id="s-save">Save changes</button>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;margin-top:12px">
+      <h4 style="margin:0 0 10px">Notifications</h4>
+      <button class="btn" id="s-enable-notif"><i class="fa-regular fa-bell"></i> Enable push notifications</button>
+    </div>
+    <div class="card" style="padding:16px;margin-top:12px">
+      <h4 style="margin:0 0 10px">Privacy & data</h4>
+      <p class="muted">Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</p>
+      <button class="btn btn-danger" id="s-clear">Clear my account data</button>
+    </div>`;
+  const cs = el.querySelector('#s-country'), ci = el.querySelector('#s-city');
+  COUNTRIES.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; if(c===u.country) o.selected=true; cs.appendChild(o); });
+  function fillCity(){ ci.innerHTML=''; (CITIES[cs.value]||['Other']).forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; if(c===u.city) o.selected=true; ci.appendChild(o); }); }
+  fillCity(); cs.onchange = fillCity;
+  el.querySelector('#s-avatar').onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    if(f.size > 1024*1024){ toast('Avatar too large (max 1MB)'); return; }
+    const r=new FileReader(); r.onload=()=>{ Store.updateUser({ avatar:r.result }); toast('Avatar updated'); renderProfile(); }; r.readAsDataURL(f);
+  };
+  el.querySelector('#s-save').onclick = () => {
+    Store.updateUser({
+      name: el.querySelector('#s-name').value.trim(),
+      username: el.querySelector('#s-username').value.trim().toLowerCase(),
+      bio: el.querySelector('#s-bio').value.trim(),
+      gender: el.querySelector('#s-gender').value,
+      age: +el.querySelector('#s-age').value,
+      country: cs.value, city: ci.value
+    });
+    toast('Profile saved'); renderProfile();
+  };
+  el.querySelector('#s-enable-notif').onclick = async () => {
+    const ok = await ensureNotificationPerm();
+    toast(ok?'Notifications enabled':'Permission denied');
+  };
+  el.querySelector('#s-clear').onclick = () => {
+    if(!confirm('This will permanently clear your account data on this device. Continue?')) return;
+    const users = Store.users().filter(x=>x.id!==u.id);
+    Store.saveUsers(users);
+    Store.savePosts(Store.posts().filter(p=>p.userId!==u.id));
+    Store.saveReels(Store.reels().filter(r=>r.userId!==u.id));
+    Store.logout();
+  };
+}
+
+renderFeed();
+
+// Simulate background view growth & periodic notifications
+setInterval(()=>{
+  const posts = Store.posts();
+  let changed = false;
+  posts.forEach(p => {
+    if(Math.random()<0.3){ p.views = p.views.concat(genViews(rint(1,4))); changed = true; }
+  });
+  if(changed) Store.savePosts(posts);
+}, 20000);
+</script>
+</body>
+</html>

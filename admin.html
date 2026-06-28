@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Meetwoyou — Admin</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+  body{padding:20px;max-width:1100px;margin:auto}
+  h1{display:flex;align-items:center;gap:10px}
+  h1 img{width:40px;height:40px;border-radius:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+  .stat{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--border)}
+  .stat .num{font-size:26px;font-weight:800}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border);font-size:14px}
+  th{color:var(--dim);font-weight:600}
+  .pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .pill.ok{background:rgba(34,197,94,.15);color:#86efac}
+  .pill.no{background:rgba(239,68,68,.15);color:#fca5a5}
+</style>
+</head>
+<body>
+<h1><img src="./web-app-manifest-192x192.png" alt="">Meetwoyou Admin</h1>
+<p class="muted">Local administration dashboard (data lives in this browser).</p>
+
+<div class="grid" id="stats"></div>
+
+<div class="card" style="padding:16px;margin-top:14px">
+  <h3 style="margin:0 0 10px">Users</h3>
+  <div style="overflow:auto"><table id="userTable"></table></div>
+</div>
+
+<div class="card" style="padding:16px;margin-top:14px">
+  <h3 style="margin:0 0 10px">Posts</h3>
+  <div style="overflow:auto"><table id="postTable"></table></div>
+</div>
+
+<p class="muted" style="margin-top:20px"><a href="dashboard.html">← Back to app</a></p>
+
+<script src="./app.js"></script>
+<script>
+const { Store, fmtTime, escapeHtml } = window.MW;
+function render(){
+  const users = Store.users();
+  const posts = Store.posts();
+  const reels = Store.reels();
+  const views = posts.reduce((a,p)=>a+p.views.length,0);
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="num">${users.length}</div><div class="muted">Total users</div></div>
+    <div class="stat"><div class="num">${posts.length}</div><div class="muted">Posts</div></div>
+    <div class="stat"><div class="num">${reels.length}</div><div class="muted">Reels</div></div>
+    <div class="stat"><div class="num">${views}</div><div class="muted">Total views</div></div>`;
+  document.getElementById('userTable').innerHTML = `
+    <tr><th>Name</th><th>Email</th><th>Country</th><th>Verified</th><th>Joined</th><th></th></tr>
+    ${users.map(u=>`<tr>
+      <td>${escapeHtml(u.name)} <span class="muted">@${escapeHtml(u.username||'')}</span></td>
+      <td>${escapeHtml(u.email||'')}</td>
+      <td>${escapeHtml(u.country||'')}</td>
+      <td><span class="pill ${u.verified?'ok':'no'}">${u.verified?'Yes':'No'}</span></td>
+      <td>${fmtTime(u.createdAt||Date.now())}</td>
+      <td><button class="btn" data-toggle="${u.id}">${u.verified?'Unverify':'Verify'}</button>
+          <button class="btn btn-danger" data-del="${u.id}">Delete</button></td>
+    </tr>`).join('')}`;
+  document.getElementById('postTable').innerHTML = `
+    <tr><th>Author</th><th>Content</th><th>Views</th><th>Likes</th><th>Comments</th><th>When</th><th></th></tr>
+    ${posts.map(p=>{
+      const u = users.find(x=>x.id===p.userId)||{name:'?'};
+      return `<tr>
+        <td>${escapeHtml(u.name)}</td>
+        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml((p.text||'(image)').slice(0,80))}</td>
+        <td>${p.views.length}</td><td>${p.likes.length}</td><td>${p.comments.length}</td>
+        <td>${fmtTime(p.createdAt)}</td>
+        <td><button class="btn btn-danger" data-dp="${p.id}">Delete</button></td>
+      </tr>`;}).join('')}`;
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{
+    const u=Store.users(); const i=u.findIndex(x=>x.id===b.dataset.toggle); u[i].verified=!u[i].verified; Store.saveUsers(u); render();
+  });
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Delete user?')) return;
+    Store.saveUsers(Store.users().filter(u=>u.id!==b.dataset.del));
+    Store.savePosts(Store.posts().filter(p=>p.userId!==b.dataset.del));
+    render();
+  });
+  document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Delete post?')) return;
+    Store.savePosts(Store.posts().filter(p=>p.id!==b.dataset.dp)); render();
+  });
+}
+render();
+</script>
+</body>
+</html>
